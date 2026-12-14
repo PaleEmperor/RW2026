@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow"><meta name=referrer content=no-referrer><title>Winter 2026</title><style>body{background:#173340;color:#fbefd2;font:22px Georgia;text-align:center;padding:30vh 6vw}</style><p id="status">Opening…</p><script>
+(async()=>{
+ const msg=document.querySelector('p')
+ try{
+ const code=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')
+ if(code.length!==43){msg.textContent='Open the complete private link to view this story.';return}
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+ const names=['part00.bin', 'part01.bin', 'part02.bin', 'part03.bin', 'part04.bin', 'part05.bin', 'part06.bin', 'part07.bin', 'part08.bin', 'part09.bin', 'part10.bin', 'part11.bin', 'part12.bin']
+ let n=0
+ const pieces=await Promise.all(names.map(async name=>{
+ const res=await fetch(name);if(!res.ok)throw Error()
+ const a=await res.arrayBuffer();msg.textContent='Opening… '+Math.round(++n*100/names.length)+'%';return a}))
+ const data=new Uint8Array(await new Blob(pieces).arrayBuffer())
+ const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
+ document.open();document.write(new TextDecoder().decode(page));document.close()
+ }catch{msg.textContent='Could not open. Check the link and reload.'}
+})()
+</script>
